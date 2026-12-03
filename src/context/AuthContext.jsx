@@ -60,8 +60,23 @@ export function AuthProvider({ children }) {
 
     localStorage.setItem('token', data.token);
     localStorage.setItem('user', JSON.stringify(data.user));
-    await fetchCommunityMe(data.token);
-    return data.user;
+    const meData = await fetchCommunityMe(data.token);
+    return { ...data.user, meData };
+  };
+
+  const signup = async (mobile, email, password) => {
+    const response = await fetch(`${API_URL}/auth/signup`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ mobile, email, password })
+    });
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.msg || 'Signup failed');
+
+    localStorage.setItem('token', data.token);
+    localStorage.setItem('user', JSON.stringify(data.user));
+    const meData = await fetchCommunityMe(data.token);
+    return { ...data.user, meData };
   };
 
   const verify2FA = async (email, code) => {
@@ -100,6 +115,7 @@ export function AuthProvider({ children }) {
     isSubscribed,
     loading,
     login,
+    signup,
     verify2FA,
     logout,
     refreshProfile,

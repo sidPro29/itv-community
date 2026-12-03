@@ -1,40 +1,50 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { Lock, Mail, Key, ShieldAlert, ArrowRight, ShieldCheck } from 'lucide-react';
+import { Lock, Mail, Key, Phone, ShieldCheck } from 'lucide-react';
 
 export default function Login() {
-  const { login, verify2FA } = useAuth();
+  const { login, signup, verify2FA } = useAuth();
   const navigate = useNavigate();
 
-  const [step, setStep] = useState(1); // 1: Email/Password, 2: 2FA Code
+  const [mode, setMode] = useState('login'); // 'login' | 'signup'
+  const [step, setStep] = useState(1); // 1: Form, 2: 2FA Code
+  const [mobile, setMobile] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [code, setCode] = useState('');
   const [error, setError] = useState(null);
-  const [subRequiredError, setSubRequiredError] = useState(false);
   const [loading, setLoading] = useState(false);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError(null);
-    setSubRequiredError(false);
     setLoading(true);
 
     try {
+      if (mode === 'signup') {
+        if (password.length < 6) {
+          throw new Error('Password must be at least 6 characters long.');
+        }
+        await signup(mobile, email, password);
+        // Second page after signup is always Community Plans
+        navigate('/upgrade');
+        return;
+      }
+
       const res = await login(email, password);
       if (res && res.requires2FA) {
         setStep(2);
       } else {
-        const hasSub = res && res.activePlans && Array.isArray(res.activePlans) && res.activePlans.some(p => !p.expiryDate || new Date(p.expiryDate) > new Date());
-        if (!hasSub) {
-          setSubRequiredError(true);
-        } else {
+        // Proceed to Home only if user has an active Community plan; otherwise go to Plans page
+        if (res?.meData?.isSubscribed) {
           navigate('/');
+        } else {
+          navigate('/upgrade');
         }
       }
     } catch (err) {
-      setError(err.message || 'Login failed. Please check your credentials.');
+      setError(err.message || (mode === 'signup' ? 'Signup failed. Please try again.' : 'Login failed. Please check your credentials.'));
     } finally {
       setLoading(false);
     }
@@ -43,7 +53,6 @@ export default function Login() {
   const handleVerify = async (e) => {
     e.preventDefault();
     setError(null);
-    setSubRequiredError(false);
     setLoading(true);
 
     try {
@@ -51,7 +60,7 @@ export default function Login() {
       if (meData && meData.isSubscribed) {
         navigate('/');
       } else {
-        setSubRequiredError(true);
+        navigate('/upgrade');
       }
     } catch (err) {
       setError(err.message || 'Verification failed. Invalid code.');
@@ -74,25 +83,77 @@ export default function Login() {
         padding: '40px 32px',
         borderRadius: '24px'
       }}>
-        <div style={{ textAlign: 'center', marginBottom: '32px' }}>
-          <div style={{
-            fontSize: '2.5rem',
-            marginBottom: '12px'
-          }}>🚀</div>
+        <div style={{ textAlign: 'center', marginBottom: '24px' }}>
+          <div style={{ fontSize: '2.5rem', marginBottom: '12px' }}>🚀</div>
           <h2 style={{
             fontFamily: 'var(--font-heading)',
             fontSize: '1.8rem',
             fontWeight: 800,
             marginBottom: '8px'
           }}>
-            {step === 1 ? 'Space Community Login' : '2FA Security Check'}
+            {step === 2
+              ? '2FA Security Check'
+              : mode === 'signup'
+              ? 'Create Space Community Account'
+              : 'Space Community Login'}
           </h2>
           <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem' }}>
-            {step === 1 
-              ? 'Use your Interplanetary TV account credentials to enter the exclusive network.'
-              : `Enter the 6-digit verification code sent to ${email}`}
+            {step === 2
+              ? `Enter the 6-digit verification code sent to ${email}`
+              : mode === 'signup'
+              ? 'Sign up directly with your mobile number, email & password. Works across both Community & Interplanetary TV.'
+              : 'Sign in with your Space Community or Interplanetary TV account credentials.'}
           </p>
         </div>
+
+        {/* Sign In / Sign Up Mode Switcher */}
+        {step === 1 && (
+          <div style={{
+            display: 'grid',
+            gridTemplateColumns: '1fr 1fr',
+            gap: '6px',
+            background: 'rgba(255, 255, 255, 0.05)',
+            border: '1px solid var(--border-glass)',
+            borderRadius: '14px',
+            padding: '4px',
+            marginBottom: '24px'
+          }}>
+            <button
+              type="button"
+              onClick={() => { setMode('login'); setError(null); }}
+              style={{
+                padding: '10px',
+                borderRadius: '10px',
+                border: 'none',
+                cursor: 'pointer',
+                fontWeight: 700,
+                fontSize: '0.9rem',
+                background: mode === 'login' ? 'linear-gradient(135deg, #00f2fe, #007aff)' : 'transparent',
+                color: mode === 'login' ? '#fff' : 'var(--text-muted)',
+                transition: 'all 0.2s ease'
+              }}
+            >
+              Sign In
+            </button>
+            <button
+              type="button"
+              onClick={() => { setMode('signup'); setError(null); }}
+              style={{
+                padding: '10px',
+                borderRadius: '10px',
+                border: 'none',
+                cursor: 'pointer',
+                fontWeight: 700,
+                fontSize: '0.9rem',
+                background: mode === 'signup' ? 'linear-gradient(135deg, #00f2fe, #007aff)' : 'transparent',
+                color: mode === 'signup' ? '#fff' : 'var(--text-muted)',
+                transition: 'all 0.2s ease'
+              }}
+            >
+              Sign Up
+            </button>
+          </div>
+        )}
 
         {error && (
           <div style={{
@@ -108,34 +169,22 @@ export default function Login() {
           </div>
         )}
 
-        {subRequiredError && (
-          <div style={{
-            background: 'rgba(255, 170, 0, 0.15)',
-            border: '1px solid rgba(255, 170, 0, 0.4)',
-            color: '#ffaa00',
-            padding: '16px',
-            borderRadius: '14px',
-            fontSize: '0.9rem',
-            marginBottom: '24px',
-            textAlign: 'center'
-          }}>
-            <ShieldAlert size={28} style={{ margin: '0 auto 8px auto', display: 'block' }} />
-            <strong>No Active Subscription Found</strong>
-            <p style={{ marginTop: '6px', fontSize: '0.85rem', color: '#e2e8f0' }}>
-              Your Interplanetary account does not have an active subscription. Please subscribe on ITV Web to access the community.
-            </p>
-            <a 
-              href={`${import.meta.env.VITE_WEB_URL || 'http://localhost:5173'}/plans`}
-              className="btn-primary" 
-              style={{ width: '100%', marginTop: '12px', fontSize: '0.9rem' }}
-            >
-              Buy Subscription on ITV Web <ArrowRight size={16} />
-            </a>
-          </div>
-        )}
-
-        {!subRequiredError && step === 1 && (
+        {step === 1 && (
           <form onSubmit={handleSubmit}>
+            {mode === 'signup' && (
+              <div className="form-group">
+                <label><Phone size={14} style={{ display: 'inline', marginRight: 6 }} /> Mobile Number</label>
+                <input 
+                  type="tel"
+                  required
+                  className="form-input"
+                  placeholder="+1 555 012 3456"
+                  value={mobile}
+                  onChange={(e) => setMobile(e.target.value)}
+                />
+              </div>
+            )}
+
             <div className="form-group">
               <label><Mail size={14} style={{ display: 'inline', marginRight: 6 }} /> Email Address</label>
               <input 
@@ -153,6 +202,7 @@ export default function Login() {
               <input 
                 type="password"
                 required
+                minLength={mode === 'signup' ? 6 : undefined}
                 className="form-input"
                 placeholder="••••••••"
                 value={password}
@@ -166,12 +216,14 @@ export default function Login() {
               className="btn-primary" 
               style={{ width: '100%', marginTop: '10px' }}
             >
-              {loading ? 'Authenticating...' : 'Sign In to Community'}
+              {loading
+                ? (mode === 'signup' ? 'Creating Account...' : 'Authenticating...')
+                : (mode === 'signup' ? 'Sign Up & Choose Plan' : 'Sign In to Community')}
             </button>
           </form>
         )}
 
-        {!subRequiredError && step === 2 && (
+        {step === 2 && (
           <form onSubmit={handleVerify}>
             <div className="form-group">
               <label><ShieldCheck size={14} style={{ display: 'inline', marginRight: 6 }} /> 6-Digit Code</label>

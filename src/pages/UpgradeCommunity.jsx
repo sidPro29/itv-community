@@ -216,7 +216,7 @@ export default function UpgradeCommunity() {
 
   const handleOpenCheckout = (tier) => {
     setErrorMsg('');
-    if (userLevel < tier.requiredLevel) {
+    if (tier.requiredLevel > 1 && userLevel < tier.requiredLevel) {
       setErrorMsg(`Access restricted: You must have a verified ${tier.badgeLabel} badge to subscribe to this plan.`);
       return;
     }
@@ -286,11 +286,11 @@ export default function UpgradeCommunity() {
         throw new Error(purchaseData.msg || 'Payment failed.');
       }
 
-      alert(`🎉 Congratulations! You have successfully upgraded to ${selectedPlan.name}.`);
+      alert(`🎉 Congratulations! You have successfully subscribed to ${selectedPlan.name}.`);
       setIsModalOpen(false);
       setSelectedPlan(null);
       await refreshProfile();
-      navigate('/members');
+      navigate('/');
     } catch (err) {
       console.error(err);
       setPaymentError(err.message || 'Payment processing failed. Please try again.');
@@ -463,7 +463,7 @@ export default function UpgradeCommunity() {
       {/* Tier Cards Grid */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '28px' }}>
         {planTiers.map((tier) => {
-          const isEligible = userLevel >= tier.requiredLevel;
+          const isEligible = tier.requiredLevel <= 1 || userLevel >= tier.requiredLevel;
           const isCurrentActive = activeTier === tier.tierId;
           const displayPrice = selectedCycle === 'Yearly' ? tier.yearlyPrice : tier.monthlyPrice;
           const periodLabel = selectedCycle === 'Yearly' ? '/ year (+VAT)' : '/ month (+VAT)';
