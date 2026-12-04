@@ -177,8 +177,13 @@ export default function Directory() {
                   </div>
 
                   <div style={{ flex: 1 }}>
-                    <h3 style={{ fontSize: '1.15rem', fontWeight: 800, color: '#fff' }}>
-                      {member.fullName}
+                    <h3 style={{ fontSize: '1.15rem', fontWeight: 800, color: '#fff', display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                      <span>{member.fullName}</span>
+                      {(member.isSelf || member._id === currentUser?._id) && (
+                        <span style={{ fontSize: '0.7rem', padding: '2px 8px', borderRadius: '10px', background: 'rgba(0, 242, 254, 0.15)', color: '#00f2fe', border: '1px solid rgba(0, 242, 254, 0.35)', fontWeight: 700 }}>
+                          You
+                        </span>
+                      )}
                     </h3>
                     <span className={`badge-category badge-${member.category}`} style={{ marginTop: '4px' }}>
                       {member.category.toUpperCase()}

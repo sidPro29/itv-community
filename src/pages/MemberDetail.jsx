@@ -234,6 +234,13 @@ export default function MemberDetail() {
 
             {/* Interactive Buttons */}
             {!member.isLocked && (
+              member._id === currentUser?._id ? (
+                <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', alignItems: 'center' }}>
+                  <button className="btn-primary" onClick={() => navigate('/')}>
+                    Edit My Profile
+                  </button>
+                </div>
+              ) : (
               <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', alignItems: 'center' }}>
                 
                 {/* Friendship Action Button / Status Badge */}
@@ -384,6 +391,7 @@ export default function MemberDetail() {
                   {member.isBlockedByMe ? 'Unblock Member' : 'Block Member'}
                 </button>
               </div>
+              )
             )}
           </div>
 
