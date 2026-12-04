@@ -21,7 +21,7 @@ const STRIPE_KEYS = {
   LIVE_KEY: 'pk_live_51QXMnwGoExYliEVvUJ0Bej64womLcFqX4wS2abP0YHHCQwAdMAgFEAv1Tvxlk9Jrzx3kJ1gtNnS4BEjwb19Zo2oS00j60jbUuj'
 };
 
-export default function UpgradeCommunity() {
+export default function UpgradeCommunity({ embedded = false, onGuestSelect = null }) {
   const { currentUser, verificationBadge, verificationStatus, refreshProfile, API_URL } = useAuth();
   const navigate = useNavigate();
 
@@ -216,6 +216,14 @@ export default function UpgradeCommunity() {
 
   const handleOpenCheckout = (tier) => {
     setErrorMsg('');
+    if (!currentUser) {
+      if (onGuestSelect) {
+        onGuestSelect(tier);
+      } else {
+        navigate('/login?mode=signup');
+      }
+      return;
+    }
     if (tier.requiredLevel > 1 && userLevel < tier.requiredLevel) {
       setErrorMsg(`Access restricted: You must have a verified ${tier.badgeLabel} badge to subscribe to this plan.`);
       return;
@@ -307,7 +315,7 @@ export default function UpgradeCommunity() {
   };
 
   return (
-    <div style={{ maxWidth: '1240px', margin: '40px auto 80px auto', padding: '0 24px' }}>
+    <div style={{ maxWidth: '1240px', margin: embedded ? '40px auto 40px auto' : '40px auto 80px auto', padding: '0 24px', width: '100%' }}>
       
       {/* Header */}
       <div style={{ textAlign: 'center', marginBottom: '28px' }}>
@@ -380,71 +388,100 @@ export default function UpgradeCommunity() {
         </div>
       </div>
 
-      {/* Verification Level Status Banner */}
-      <div style={{
-        background: 'rgba(255, 255, 255, 0.03)',
-        border: '1px solid rgba(255, 255, 255, 0.1)',
-        borderRadius: '16px',
-        padding: '16px 24px',
-        marginBottom: '36px',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-        flexWrap: 'wrap',
-        gap: '16px'
-      }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
+      {/* Verification Level Status Banner (Logged-in users) or Guest CTA Banner */}
+      {!embedded && (
+        currentUser ? (
           <div style={{
-            width: '42px',
-            height: '42px',
-            borderRadius: '12px',
-            background: isVerified ? 'rgba(56, 239, 125, 0.15)' : 'rgba(255, 255, 255, 0.08)',
-            border: `1px solid ${isVerified ? '#38ef7d' : 'rgba(255, 255, 255, 0.2)'}`,
+            background: 'rgba(255, 255, 255, 0.03)',
+            border: '1px solid rgba(255, 255, 255, 0.1)',
+            borderRadius: '16px',
+            padding: '16px 24px',
+            marginBottom: '36px',
             display: 'flex',
             alignItems: 'center',
-            justifyContent: 'center',
-            color: isVerified ? '#38ef7d' : '#fff'
+            justifyContent: 'space-between',
+            flexWrap: 'wrap',
+            gap: '16px'
           }}>
-            <ShieldCheck size={22} />
-          </div>
-          <div>
-            <div style={{ fontSize: '0.82rem', textTransform: 'uppercase', letterSpacing: '0.08em', color: 'var(--text-muted)' }}>
-              Your Verification Standing
-            </div>
-            <div style={{ fontSize: '1.05rem', fontWeight: 700, color: '#fff', display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <span>Badge: <b>{getBadgeNamePretty(currentBadge)}</b></span>
-              <span style={{ 
-                fontSize: '0.75rem', 
-                padding: '2px 8px', 
-                borderRadius: '8px',
-                background: isVerified ? 'rgba(56, 239, 125, 0.2)' : 'rgba(255, 179, 0, 0.2)',
-                color: isVerified ? '#38ef7d' : '#ffb300'
+            <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
+              <div style={{
+                width: '42px',
+                height: '42px',
+                borderRadius: '12px',
+                background: isVerified ? 'rgba(56, 239, 125, 0.15)' : 'rgba(255, 255, 255, 0.08)',
+                border: `1px solid ${isVerified ? '#38ef7d' : 'rgba(255, 255, 255, 0.2)'}`,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                color: isVerified ? '#38ef7d' : '#fff'
               }}>
-                {isVerified ? 'Officially Verified' : 'Unverified Profile'}
-              </span>
+                <ShieldCheck size={22} />
+              </div>
+              <div>
+                <div style={{ fontSize: '0.82rem', textTransform: 'uppercase', letterSpacing: '0.08em', color: 'var(--text-muted)' }}>
+                  Your Verification Standing
+                </div>
+                <div style={{ fontSize: '1.05rem', fontWeight: 700, color: '#fff', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                  <span>Badge: <b>{getBadgeNamePretty(currentBadge)}</b></span>
+                  <span style={{ 
+                    fontSize: '0.75rem', 
+                    padding: '2px 8px', 
+                    borderRadius: '8px',
+                    background: isVerified ? 'rgba(56, 239, 125, 0.2)' : 'rgba(255, 179, 0, 0.2)',
+                    color: isVerified ? '#38ef7d' : '#ffb300'
+                  }}>
+                    {isVerified ? 'Officially Verified' : 'Unverified Profile'}
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
+              <div style={{ fontSize: '0.88rem', color: '#cbd5e0', maxWidth: '440px', lineHeight: 1.4 }}>
+                {userLevel === 3 ? (
+                  <span>✨ As a verified <b>Space Entrepreneur</b>, you are eligible to subscribe to <b>all three</b> community plans.</span>
+                ) : userLevel === 2 ? (
+                  <span>✨ As a verified <b>Space Professional</b>, you can subscribe to <b>Space Enthusiast</b> and <b>Space Professional</b> plans.</span>
+                ) : userLevel === 1 ? (
+                  <span>✨ As a verified <b>Space Enthusiast</b>, you can subscribe to the <b>Space Enthusiast</b> plan.</span>
+                ) : (
+                  <span>✨ You can start with the <b>Space Enthusiast</b> plan now, or verify your profile for higher tiers.</span>
+                )}
+              </div>
+              {!isVerified && (
+                <Link to="/profile" className="btn-secondary" style={{ padding: '8px 16px', fontSize: '0.85rem', textDecoration: 'none', whiteSpace: 'nowrap' }}>
+                  Verify Profile <ArrowRight size={14} style={{ marginLeft: '4px' }} />
+                </Link>
+              )}
             </div>
           </div>
-        </div>
-
-        <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
-          <div style={{ fontSize: '0.88rem', color: '#cbd5e0', maxWidth: '440px', lineHeight: 1.4 }}>
-            {userLevel === 3 ? (
-              <span>✨ As a verified <b>Space Entrepreneur</b>, you are eligible to subscribe to <b>all three</b> community plans.</span>
-            ) : userLevel === 2 ? (
-              <span>✨ As a verified <b>Space Professional</b>, you can subscribe to <b>Space Enthusiast</b> and <b>Space Professional</b> plans.</span>
-            ) : userLevel === 1 ? (
-              <span>✨ As a verified <b>Space Enthusiast</b>, you can subscribe to the <b>Space Enthusiast</b> plan.</span>
-            ) : (
-              <span>⚠️ Verification badge required to subscribe to plans. Please verify your profile to unlock tiers.</span>
-            )}
+        ) : (
+          <div style={{
+            background: 'rgba(0, 242, 254, 0.06)',
+            border: '1px solid rgba(0, 242, 254, 0.25)',
+            borderRadius: '16px',
+            padding: '16px 24px',
+            marginBottom: '36px',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            flexWrap: 'wrap',
+            gap: '16px'
+          }}>
+            <div style={{ fontSize: '0.92rem', color: '#e2e8f0', lineHeight: 1.5 }}>
+              🚀 <b>New to ITV Space Community?</b> Explore our plans below and create an account in seconds to get started.
+            </div>
+            <div style={{ display: 'flex', gap: '10px' }}>
+              <Link to="/login" className="btn-secondary" style={{ padding: '8px 18px', fontSize: '0.88rem', textDecoration: 'none' }}>
+                Sign In
+              </Link>
+              <Link to="/login?mode=signup" className="btn-primary" style={{ padding: '8px 18px', fontSize: '0.88rem', textDecoration: 'none' }}>
+                Sign Up Now <ArrowRight size={14} style={{ marginLeft: '4px' }} />
+              </Link>
+            </div>
           </div>
-          {!isVerified && (
-            <Link to="/profile" className="btn-secondary" style={{ padding: '8px 16px', fontSize: '0.85rem', textDecoration: 'none', whiteSpace: 'nowrap' }}>
-              Verify Profile <ArrowRight size={14} style={{ marginLeft: '4px' }} />
-            </Link>
-          )}
-        </div>
-      </div>
+        )
+      )}
 
       {errorMsg && (
         <div style={{ 
@@ -583,7 +620,9 @@ export default function UpgradeCommunity() {
                     }}
                     onClick={() => handleOpenCheckout(tier)}
                   >
-                    Upgrade to {tier.title} ({displayPrice})
+                    {!currentUser
+                      ? (embedded ? `Sign Up Above for ${tier.title}` : `Get Started (${displayPrice})`)
+                      : `Upgrade to ${tier.title} (${displayPrice})`}
                     <ArrowRight size={16} />
                   </button>
                 ) : (

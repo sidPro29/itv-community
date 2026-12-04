@@ -84,7 +84,7 @@ export default function Navbar() {
           </div>
         </Link>
 
-        {currentUser && (
+        {currentUser ? (
           <div className="navbar-links">
             <Link to="/" className={`nav-link ${location.pathname === '/' ? 'active' : ''}`}>
               <UserCheck size={18} /> Home
@@ -95,8 +95,17 @@ export default function Navbar() {
             <Link to="/members" className={`nav-link ${location.pathname === '/members' ? 'active' : ''}`}>
               <Users size={18} /> Directory
             </Link>
-            <Link to="/upgrade" className={`nav-link ${location.pathname === '/upgrade' ? 'active' : ''}`}>
+            <Link to="/upgrade" className={`nav-link ${['/upgrade', '/plan', '/plans', '/tiers', '/pricing'].includes(location.pathname) ? 'active' : ''}`}>
               <Sparkles size={18} style={{ color: '#ffd700' }} /> Community Tiers
+            </Link>
+          </div>
+        ) : (
+          <div className="navbar-links">
+            <Link to="/plans" className={`nav-link ${['/upgrade', '/plan', '/plans', '/tiers', '/pricing'].includes(location.pathname) ? 'active' : ''}`}>
+              <Sparkles size={18} style={{ color: '#ffd700' }} /> Community Tiers
+            </Link>
+            <Link to="/login" className={`nav-link ${location.pathname === '/login' ? 'active' : ''}`}>
+              <UserCheck size={18} /> Sign In / Sign Up
             </Link>
           </div>
         )}

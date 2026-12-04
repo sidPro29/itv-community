@@ -60,7 +60,11 @@ function App() {
               <Route path="/members/:id" element={<ProtectedRoute><MemberDetail /></ProtectedRoute>} />
               <Route path="/profile" element={<Navigate to="/" replace />} />
               <Route path="/messages" element={<ProtectedRoute><Home /></ProtectedRoute>} />
-              <Route path="/upgrade" element={<RequireAuth><UpgradeCommunity /></RequireAuth>} />
+              <Route path="/upgrade" element={<UpgradeCommunity />} />
+              <Route path="/plan" element={<UpgradeCommunity />} />
+              <Route path="/plans" element={<UpgradeCommunity />} />
+              <Route path="/tiers" element={<UpgradeCommunity />} />
+              <Route path="/pricing" element={<UpgradeCommunity />} />
             </Routes>
           </main>
           <Footer />

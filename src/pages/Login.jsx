@@ -1,20 +1,30 @@
-import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import React, { useState, useEffect, useRef } from 'react';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { Lock, Mail, Key, Phone, ShieldCheck } from 'lucide-react';
+import UpgradeCommunity from './UpgradeCommunity';
 
 export default function Login() {
   const { login, signup, verify2FA } = useAuth();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const formCardRef = useRef(null);
 
-  const [mode, setMode] = useState('login'); // 'login' | 'signup'
+  const [mode, setMode] = useState(() => (searchParams.get('mode') === 'signup' ? 'signup' : 'login')); // 'login' | 'signup'
   const [step, setStep] = useState(1); // 1: Form, 2: 2FA Code
   const [mobile, setMobile] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [code, setCode] = useState('');
   const [error, setError] = useState(null);
+  const [infoMsg, setInfoMsg] = useState(null);
   const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    const m = searchParams.get('mode');
+    if (m === 'signup') setMode('signup');
+    else if (m === 'login') setMode('login');
+  }, [searchParams]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -73,11 +83,12 @@ export default function Login() {
     <div style={{
       minHeight: '80vh',
       display: 'flex',
+      flexDirection: 'column',
       alignItems: 'center',
       justifyContent: 'center',
       padding: '40px 20px'
     }}>
-      <div className="glass-panel" style={{
+      <div ref={formCardRef} className="glass-panel" style={{
         maxWidth: '440px',
         width: '100%',
         padding: '40px 32px',
@@ -152,6 +163,20 @@ export default function Login() {
             >
               Sign Up
             </button>
+          </div>
+        )}
+
+        {infoMsg && (
+          <div style={{
+            background: 'rgba(0, 242, 254, 0.12)',
+            border: '1px solid rgba(0, 242, 254, 0.35)',
+            color: '#00f2fe',
+            padding: '12px 16px',
+            borderRadius: '10px',
+            fontSize: '0.88rem',
+            marginBottom: '20px'
+          }}>
+            {infoMsg}
           </div>
         )}
 
@@ -260,6 +285,19 @@ export default function Login() {
         )}
 
       </div>
+
+      {/* Show Community Plans below Signup Form when Sign Up is selected */}
+      {step === 1 && mode === 'signup' && (
+        <div style={{ width: '100%', marginTop: '20px' }}>
+          <UpgradeCommunity
+            embedded={true}
+            onGuestSelect={(tier) => {
+              setInfoMsg(`Complete your account registration above to subscribe to ${tier.title}.`);
+              formCardRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }}
+          />
+        </div>
+      )}
     </div>
   );
 }
