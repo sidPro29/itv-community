@@ -5,7 +5,7 @@ import { Lock, Mail, Key, Phone, ShieldCheck } from 'lucide-react';
 import UpgradeCommunity from './UpgradeCommunity';
 
 export default function Login() {
-  const { login, signup, verify2FA } = useAuth();
+  const { login, signup, verify2FA, API_URL } = useAuth();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const formCardRef = useRef(null);
@@ -18,7 +18,15 @@ export default function Login() {
   const [code, setCode] = useState('');
   const [error, setError] = useState(null);
   const [infoMsg, setInfoMsg] = useState(null);
+  const [successMsg, setSuccessMsg] = useState(null);
   const [loading, setLoading] = useState(false);
+
+  // Forgot / Reset Password States
+  const [isForgotMode, setIsForgotMode] = useState(false);
+  const [forgotStep, setForgotStep] = useState(1);
+  const [resetEmail, setResetEmail] = useState('');
+  const [resetCode, setResetCode] = useState('');
+  const [newPassword, setNewPassword] = useState('');
 
   useEffect(() => {
     const m = searchParams.get('mode');
@@ -63,6 +71,7 @@ export default function Login() {
   const handleVerify = async (e) => {
     e.preventDefault();
     setError(null);
+    setSuccessMsg(null);
     setLoading(true);
 
     try {
@@ -74,6 +83,62 @@ export default function Login() {
       }
     } catch (err) {
       setError(err.message || 'Verification failed. Invalid code.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleSendResetOTP = async (e) => {
+    e.preventDefault();
+    setError(null);
+    setSuccessMsg(null);
+    setLoading(true);
+
+    try {
+      const response = await fetch(`${API_URL}/auth/forgot-password`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: resetEmail })
+      });
+      const data = await response.json();
+      if (!response.ok) {
+        throw new Error(data.msg || 'Failed to send reset verification code');
+      }
+      setSuccessMsg(data.msg || 'Verification code sent to your email address.');
+      setForgotStep(2);
+    } catch (err) {
+      setError(err.message || 'Failed to send reset code.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleResetPasswordSubmit = async (e) => {
+    e.preventDefault();
+    setError(null);
+    setSuccessMsg(null);
+    setLoading(true);
+
+    try {
+      const response = await fetch(`${API_URL}/auth/reset-password`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: resetEmail, code: resetCode, newPassword })
+      });
+      const data = await response.json();
+      if (!response.ok) {
+        throw new Error(data.msg || 'Failed to reset password');
+      }
+      setSuccessMsg(data.msg || 'Password reset successfully! Please sign in.');
+      setIsForgotMode(false);
+      setMode('login');
+      setEmail(resetEmail);
+      setPassword('');
+      setResetCode('');
+      setNewPassword('');
+      setForgotStep(1);
+    } catch (err) {
+      setError(err.message || 'Failed to reset password.');
     } finally {
       setLoading(false);
     }
@@ -102,14 +167,20 @@ export default function Login() {
             fontWeight: 800,
             marginBottom: '8px'
           }}>
-            {step === 2
+            {isForgotMode
+              ? (forgotStep === 1 ? 'Reset Password' : 'Verify Reset OTP')
+              : step === 2
               ? '2FA Security Check'
               : mode === 'signup'
               ? 'Create Space Community Account'
               : 'Space Community Login'}
           </h2>
           <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem' }}>
-            {step === 2
+            {isForgotMode
+              ? (forgotStep === 1
+                ? 'Enter your email address to receive a 6-digit password reset code.'
+                : `Enter the 6-digit code sent to ${resetEmail} and set a new password.`)
+              : step === 2
               ? `Enter the 6-digit verification code sent to ${email}`
               : mode === 'signup'
               ? 'Sign up directly with your mobile number, email & password. Works across both Community & Interplanetary TV.'
@@ -118,7 +189,7 @@ export default function Login() {
         </div>
 
         {/* Sign In / Sign Up Mode Switcher */}
-        {step === 1 && (
+        {!isForgotMode && step === 1 && (
           <div style={{
             display: 'grid',
             gridTemplateColumns: '1fr 1fr',
@@ -180,6 +251,20 @@ export default function Login() {
           </div>
         )}
 
+        {successMsg && (
+          <div style={{
+            background: 'rgba(56, 239, 125, 0.14)',
+            border: '1px solid rgba(56, 239, 125, 0.35)',
+            color: '#38ef7d',
+            padding: '12px 16px',
+            borderRadius: '10px',
+            fontSize: '0.88rem',
+            marginBottom: '20px'
+          }}>
+            {successMsg}
+          </div>
+        )}
+
         {error && (
           <div style={{
             background: 'rgba(255, 77, 77, 0.15)',
@@ -194,7 +279,88 @@ export default function Login() {
           </div>
         )}
 
-        {step === 1 && (
+        {isForgotMode ? (
+          forgotStep === 1 ? (
+            <form onSubmit={handleSendResetOTP}>
+              <div className="form-group">
+                <label><Mail size={14} style={{ display: 'inline', marginRight: 6 }} /> Email Address</label>
+                <input
+                  type="email"
+                  required
+                  className="form-input"
+                  placeholder="name@example.com"
+                  value={resetEmail}
+                  onChange={(e) => setResetEmail(e.target.value)}
+                />
+              </div>
+
+              <button
+                type="submit"
+                disabled={loading}
+                className="btn-primary"
+                style={{ width: '100%', marginTop: '10px' }}
+              >
+                {loading ? 'Sending Reset Code...' : 'Send Reset Code'}
+              </button>
+
+              <button
+                type="button"
+                className="btn-secondary"
+                style={{ width: '100%', marginTop: '10px', fontSize: '0.85rem' }}
+                onClick={() => { setIsForgotMode(false); setError(null); setSuccessMsg(null); }}
+              >
+                Back to Login
+              </button>
+            </form>
+          ) : (
+            <form onSubmit={handleResetPasswordSubmit}>
+              <div className="form-group">
+                <label><ShieldCheck size={14} style={{ display: 'inline', marginRight: 6 }} /> 6-Digit Verification Code</label>
+                <input
+                  type="text"
+                  required
+                  maxLength={6}
+                  className="form-input"
+                  style={{ letterSpacing: '4px', textAlign: 'center', fontSize: '1.2rem', fontWeight: 800 }}
+                  placeholder="123456"
+                  value={resetCode}
+                  onChange={(e) => setResetCode(e.target.value)}
+                />
+              </div>
+
+              <div className="form-group">
+                <label><Key size={14} style={{ display: 'inline', marginRight: 6 }} /> New Password</label>
+                <input
+                  type="password"
+                  required
+                  minLength={6}
+                  className="form-input"
+                  placeholder="Minimum 6 characters"
+                  value={newPassword}
+                  onChange={(e) => setNewPassword(e.target.value)}
+                />
+              </div>
+
+              <button
+                type="submit"
+                disabled={loading}
+                className="btn-primary"
+                style={{ width: '100%', marginTop: '10px' }}
+              >
+                {loading ? 'Resetting Password...' : 'Reset Password'}
+              </button>
+
+              <button
+                type="button"
+                className="btn-secondary"
+                style={{ width: '100%', marginTop: '10px', fontSize: '0.85rem' }}
+                onClick={() => { setForgotStep(1); setError(null); }}
+              >
+                Resend / Change Email
+              </button>
+            </form>
+          )
+        ) : step === 1 && (
           <form onSubmit={handleSubmit}>
             {mode === 'signup' && (
               <div className="form-group">
@@ -223,7 +389,32 @@ export default function Login() {
             </div>
 
             <div className="form-group">
-              <label><Key size={14} style={{ display: 'inline', marginRight: 6 }} /> Password</label>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                <label><Key size={14} style={{ display: 'inline', marginRight: 6 }} /> Password</label>
+                {mode === 'login' && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setIsForgotMode(true);
+                      setResetEmail(email);
+                      setForgotStep(1);
+                      setError(null);
+                      setSuccessMsg(null);
+                    }}
+                    style={{
+                      background: 'none',
+                      border: 'none',
+                      color: '#00f2fe',
+                      fontSize: '0.8rem',
+                      fontWeight: 600,
+                      cursor: 'pointer',
+                      padding: 0
+                    }}
+                  >
+                    Forgot Password?
+                  </button>
+                )}
+              </div>
               <input 
                 type="password"
                 required
@@ -248,7 +439,7 @@ export default function Login() {
           </form>
         )}
 
-        {step === 2 && (
+        {!isForgotMode && step === 2 && (
           <form onSubmit={handleVerify}>
             <div className="form-group">
               <label><ShieldCheck size={14} style={{ display: 'inline', marginRight: 6 }} /> 6-Digit Code</label>
@@ -287,7 +478,7 @@ export default function Login() {
       </div>
 
       {/* Show Community Plans below Signup Form when Sign Up is selected */}
-      {step === 1 && mode === 'signup' && (
+      {!isForgotMode && step === 1 && mode === 'signup' && (
         <div style={{ width: '100%', marginTop: '20px' }}>
           <UpgradeCommunity
             embedded={true}
