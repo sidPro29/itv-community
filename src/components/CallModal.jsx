@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { 
-  Mic, MicOff, Video, VideoOff, PhoneOff, Monitor, MonitorOff, 
+import {
+  Mic, MicOff, Video, VideoOff, PhoneOff, Monitor, MonitorOff,
   UserPlus, Users, Volume2, ShieldCheck, Maximize2, Minimize2,
   Search, Check, X, Settings, Clock, Globe
 } from 'lucide-react';
@@ -73,7 +73,7 @@ export default function CallModal({
           hour: '2-digit',
           minute: '2-digit'
         });
-      } catch (e) {}
+      } catch (e) { }
     }
     if (typeof utcOffsetMinutes === 'number' && !Number.isNaN(utcOffsetMinutes)) {
       const shifted = new Date(clockNow.getTime() + utcOffsetMinutes * 60000);
@@ -95,14 +95,14 @@ export default function CallModal({
 
       // Ensure stream has live tracks, otherwise acquire fresh media devices
       const isStreamLive = Boolean(
-        stream && 
-        stream.getTracks().length > 0 && 
+        stream &&
+        stream.getTracks().length > 0 &&
         stream.getTracks().some(t => t.readyState === 'live')
       );
 
       if (!isStreamLive) {
         if (stream) {
-          try { stream.getTracks().forEach(t => t.stop()); } catch (e) {}
+          try { stream.getTracks().forEach(t => t.stop()); } catch (e) { }
         }
 
         const audioConstraints = callRoom?.selectedAudioId ? { deviceId: { ideal: callRoom.selectedAudioId } } : true;
@@ -209,10 +209,10 @@ export default function CallModal({
     if (localVideoRef.current) {
       if (isScreenSharing && screenStreamRef.current) {
         localVideoRef.current.srcObject = screenStreamRef.current;
-        localVideoRef.current.play().catch(() => {});
+        localVideoRef.current.play().catch(() => { });
       } else if (localStreamRef.current && !isVideoOff) {
         localVideoRef.current.srcObject = localStreamRef.current;
-        localVideoRef.current.play().catch(() => {});
+        localVideoRef.current.play().catch(() => { });
       }
     }
   }, [localStream, isVideoOff, isScreenSharing]);
@@ -229,7 +229,7 @@ export default function CallModal({
       screenStreamRef.current = null;
     }
     Object.values(peerConnectionsRef.current).forEach(pc => {
-      try { pc.close(); } catch (e) {}
+      try { pc.close(); } catch (e) { }
     });
     peerConnectionsRef.current = {};
     setPeers({});
@@ -302,10 +302,10 @@ export default function CallModal({
     // Allows receiving remote video/audio even if local device starts without webcam,
     // and instantly sending video/audio when toggled on without SDP renegotiation failures
     if (!addedTracks.has('audio')) {
-      try { pc.addTransceiver('audio', { direction: 'sendrecv' }); } catch (e) {}
+      try { pc.addTransceiver('audio', { direction: 'sendrecv' }); } catch (e) { }
     }
     if (!addedTracks.has('video')) {
-      try { pc.addTransceiver('video', { direction: 'sendrecv' }); } catch (e) {}
+      try { pc.addTransceiver('video', { direction: 'sendrecv' }); } catch (e) { }
     }
 
     // Handle incoming remote stream tracks
@@ -376,7 +376,7 @@ export default function CallModal({
     if (peerConnectionsRef.current[targetSocketId]) {
       try {
         peerConnectionsRef.current[targetSocketId].close();
-      } catch (e) {}
+      } catch (e) { }
       delete peerConnectionsRef.current[targetSocketId];
     }
     delete iceCandidateQueues.current[targetSocketId];
@@ -442,12 +442,12 @@ export default function CallModal({
 
       try {
         await pc.setRemoteDescription(new RTCSessionDescription(offer));
-        
+
         // Flush any queued ICE candidates
         const queue = iceCandidateQueues.current[senderSocketId] || [];
         while (queue.length > 0) {
           const cand = queue.shift();
-          try { await pc.addIceCandidate(new RTCIceCandidate(cand)); } catch (e) {}
+          try { await pc.addIceCandidate(new RTCIceCandidate(cand)); } catch (e) { }
         }
 
         const answer = await pc.createAnswer({
@@ -482,12 +482,12 @@ export default function CallModal({
       if (pc) {
         try {
           await pc.setRemoteDescription(new RTCSessionDescription(answer));
-          
+
           // Flush any queued ICE candidates
           const queue = iceCandidateQueues.current[senderSocketId] || [];
           while (queue.length > 0) {
             const cand = queue.shift();
-            try { await pc.addIceCandidate(new RTCIceCandidate(cand)); } catch (e) {}
+            try { await pc.addIceCandidate(new RTCIceCandidate(cand)); } catch (e) { }
           }
 
           setCallStatus('connected');
@@ -581,7 +581,7 @@ export default function CallModal({
         if (newAudioTrack) {
           localStreamRef.current.getAudioTracks().forEach(t => {
             localStreamRef.current.removeTrack(t);
-            try { t.stop(); } catch (e) {}
+            try { t.stop(); } catch (e) { }
           });
           localStreamRef.current.addTrack(newAudioTrack);
 
@@ -589,9 +589,9 @@ export default function CallModal({
             const senders = pc.getSenders();
             const audioSender = senders.find(s => s.track?.kind === 'audio' || (!s.track && (s.dtlsTransport || true)));
             if (audioSender) {
-              try { await audioSender.replaceTrack(newAudioTrack); } catch (e) {}
+              try { await audioSender.replaceTrack(newAudioTrack); } catch (e) { }
             } else {
-              try { pc.addTrack(newAudioTrack, localStreamRef.current); } catch (e) {}
+              try { pc.addTrack(newAudioTrack, localStreamRef.current); } catch (e) { }
             }
           });
 
@@ -632,7 +632,7 @@ export default function CallModal({
         if (newTrack) {
           localStreamRef.current.getVideoTracks().forEach(t => {
             localStreamRef.current.removeTrack(t);
-            try { t.stop(); } catch (e) {}
+            try { t.stop(); } catch (e) { }
           });
           localStreamRef.current.addTrack(newTrack);
 
@@ -644,10 +644,10 @@ export default function CallModal({
                 await videoSender.replaceTrack(newTrack);
               } catch (e) {
                 console.warn('replaceTrack error, addTrack fallback:', e);
-                try { pc.addTrack(newTrack, localStreamRef.current); } catch (err2) {}
+                try { pc.addTrack(newTrack, localStreamRef.current); } catch (err2) { }
               }
             } else {
-              try { pc.addTrack(newTrack, localStreamRef.current); } catch (err3) {}
+              try { pc.addTrack(newTrack, localStreamRef.current); } catch (err3) { }
             }
           });
 
@@ -686,10 +686,10 @@ export default function CallModal({
               await videoSender.replaceTrack(screenTrack);
             } catch (e) {
               console.warn('replaceTrack failed for screen share:', e);
-              try { pc.addTrack(screenTrack, screenStream); } catch (err2) {}
+              try { pc.addTrack(screenTrack, screenStream); } catch (err2) { }
             }
           } else {
-            try { pc.addTrack(screenTrack, screenStream); } catch (err3) {}
+            try { pc.addTrack(screenTrack, screenStream); } catch (err3) { }
           }
         });
 
@@ -844,7 +844,7 @@ export default function CallModal({
 
       setTimeout(() => {
         setIsTestingSpeaker(false);
-        try { ctx.close(); } catch (e) {}
+        try { ctx.close(); } catch (e) { }
       }, 500);
     } catch (e) {
       setIsTestingSpeaker(false);
@@ -911,10 +911,10 @@ export default function CallModal({
     ...peerList.map(p => p.userId?.toString()).filter(Boolean)
   ]);
 
-  const invitableMembers = allMembers.filter(m => 
+  const invitableMembers = allMembers.filter(m =>
     !existingUserIds.has(m._id?.toString()) &&
-    (m.fullName?.toLowerCase().includes(inviteSearch.toLowerCase()) || 
-     m.username?.toLowerCase().includes(inviteSearch.toLowerCase()))
+    (m.fullName?.toLowerCase().includes(inviteSearch.toLowerCase()) ||
+      m.username?.toLowerCase().includes(inviteSearch.toLowerCase()))
   );
 
   return (
@@ -1036,313 +1036,313 @@ export default function CallModal({
 
       {/* --- MAIN STAGE: VIDEO GRID + PEOPLE SIDEBAR --- */}
       <div style={{ flex: 1, display: 'flex', overflow: 'hidden', position: 'relative' }}>
-      {/* --- VIDEO GRID CANVAS --- */}
-      <div style={{
-        flex: 1,
-        position: 'relative',
-        padding: '20px',
-        overflow: 'hidden',
-        display: 'grid',
-        gridTemplateColumns: totalCount === 1 
-          ? '1fr' 
-          : totalCount === 2 
-            ? '1fr 1fr' 
-            : totalCount <= 4 
-              ? 'repeat(2, 1fr)' 
-              : 'repeat(3, 1fr)',
-        gridAutoRows: totalCount <= 2 ? '1fr' : '1fr',
-        gap: '16px'
-      }}>
-
-        {/* Local Stream Card */}
+        {/* --- VIDEO GRID CANVAS --- */}
         <div style={{
+          flex: 1,
           position: 'relative',
-          background: '#0d1326',
-          borderRadius: '20px',
+          padding: '20px',
           overflow: 'hidden',
-          border: '1px solid rgba(255, 255, 255, 0.1)',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          boxShadow: '0 8px 32px rgba(0,0,0,0.4)'
+          display: 'grid',
+          gridTemplateColumns: totalCount === 1
+            ? '1fr'
+            : totalCount === 2
+              ? '1fr 1fr'
+              : totalCount <= 4
+                ? 'repeat(2, 1fr)'
+                : 'repeat(3, 1fr)',
+          gridAutoRows: totalCount <= 2 ? '1fr' : '1fr',
+          gap: '16px'
         }}>
-          {(!isVideoOff || isScreenSharing) ? (
-            <video
-              ref={localVideoRef}
-              autoPlay
-              playsInline
-              muted
-              style={{
-                width: '100%',
-                height: '100%',
-                objectFit: isScreenSharing ? 'contain' : 'cover',
-                transform: isScreenSharing ? 'none' : 'scaleX(-1)' // Mirror camera
+
+          {/* Local Stream Card */}
+          <div style={{
+            position: 'relative',
+            background: '#0d1326',
+            borderRadius: '20px',
+            overflow: 'hidden',
+            border: '1px solid rgba(255, 255, 255, 0.1)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            boxShadow: '0 8px 32px rgba(0,0,0,0.4)'
+          }}>
+            {(!isVideoOff || isScreenSharing) ? (
+              <video
+                ref={localVideoRef}
+                autoPlay
+                playsInline
+                muted
+                style={{
+                  width: '100%',
+                  height: '100%',
+                  objectFit: isScreenSharing ? 'contain' : 'cover',
+                  transform: isScreenSharing ? 'none' : 'scaleX(-1)' // Mirror camera
+                }}
+              />
+            ) : (
+              <div style={{ textAlign: 'center' }}>
+                <div style={{
+                  width: '90px',
+                  height: '90px',
+                  borderRadius: '50%',
+                  background: 'linear-gradient(135deg, #00f2fe 0%, #4facfe 100%)',
+                  color: '#000',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  fontSize: '2.4rem',
+                  fontWeight: 900,
+                  margin: '0 auto 12px auto'
+                }}>
+                  {(currentUser.communityProfile?.fullName || currentUser.username || 'Y').charAt(0).toUpperCase()}
+                </div>
+                <p style={{ fontWeight: 700, margin: 0, fontSize: '1.05rem' }}>You (Camera Off)</p>
+              </div>
+            )}
+
+            {/* Local Participant Badge */}
+            <div style={{
+              position: 'absolute',
+              bottom: '14px',
+              left: '14px',
+              background: 'rgba(0, 0, 0, 0.65)',
+              backdropFilter: 'blur(8px)',
+              padding: '6px 14px',
+              borderRadius: '12px',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '8px',
+              fontSize: '0.85rem',
+              fontWeight: 700
+            }}>
+              <span>You</span>
+              {isScreenSharing && (
+                <span style={{ color: '#00f2fe', fontSize: '0.75rem', display: 'flex', alignItems: 'center', gap: '4px' }}>
+                  <Monitor size={12} /> Sharing Screen
+                </span>
+              )}
+              {isMicMuted && <MicOff size={14} color="#ff4d4d" />}
+            </div>
+          </div>
+
+          {/* Remote Peers Cards */}
+          {peerList.map(peer => (
+            <RemotePeerCard
+              key={peer.socketId}
+              peer={peer}
+              audioOutputDeviceId={activeAudioOutput}
+              isFullscreen={fullscreenVideoId === peer.socketId}
+              onToggleFullscreen={() => {
+                setFullscreenVideoId(prev => prev === peer.socketId ? null : peer.socketId);
               }}
             />
-          ) : (
-            <div style={{ textAlign: 'center' }}>
+          ))}
+
+          {/* Slack-style Non-Intrusive Status Banner when alone in room */}
+          {peerList.length === 0 && (
+            <div style={{
+              position: 'absolute',
+              top: '24px',
+              left: '50%',
+              transform: 'translateX(-50%)',
+              zIndex: 30,
+              background: 'rgba(13, 19, 38, 0.88)',
+              backdropFilter: 'blur(16px)',
+              border: '1px solid rgba(0, 242, 254, 0.35)',
+              borderRadius: '30px',
+              padding: '10px 22px',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '12px',
+              boxShadow: '0 8px 32px rgba(0,0,0,0.6)',
+              color: '#fff',
+              pointerEvents: 'auto'
+            }}>
               <div style={{
-                width: '90px',
-                height: '90px',
+                width: '9px',
+                height: '9px',
                 borderRadius: '50%',
-                background: 'linear-gradient(135deg, #00f2fe 0%, #4facfe 100%)',
-                color: '#000',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                fontSize: '2.4rem',
-                fontWeight: 900,
-                margin: '0 auto 12px auto'
-              }}>
-                {(currentUser.communityProfile?.fullName || currentUser.username || 'Y').charAt(0).toUpperCase()}
-              </div>
-              <p style={{ fontWeight: 700, margin: 0, fontSize: '1.05rem' }}>You (Camera Off)</p>
+                background: '#38ef7d',
+                boxShadow: '0 0 10px #38ef7d'
+              }} />
+              <span style={{ fontSize: '0.88rem', fontWeight: 600 }}>
+                {callStatus === 'ringing'
+                  ? 'Ringing participant... Call room is active.'
+                  : "You're the only one here • Room remains open so others can rejoin anytime"}
+              </span>
+              <button
+                onClick={() => setShowInviteModal(true)}
+                style={{
+                  background: 'linear-gradient(135deg, #00f2fe, #4facfe)',
+                  color: '#000',
+                  border: 'none',
+                  padding: '5px 14px',
+                  borderRadius: '16px',
+                  fontSize: '0.78rem',
+                  fontWeight: 800,
+                  cursor: 'pointer',
+                  marginLeft: '6px'
+                }}
+              >
+                + Invite
+              </button>
             </div>
           )}
 
-          {/* Local Participant Badge */}
-          <div style={{
-            position: 'absolute',
-            bottom: '14px',
-            left: '14px',
-            background: 'rgba(0, 0, 0, 0.65)',
-            backdropFilter: 'blur(8px)',
-            padding: '6px 14px',
-            borderRadius: '12px',
-            display: 'flex',
-            alignItems: 'center',
-            gap: '8px',
-            fontSize: '0.85rem',
-            fontWeight: 700
-          }}>
-            <span>You</span>
-            {isScreenSharing && (
-              <span style={{ color: '#00f2fe', fontSize: '0.75rem', display: 'flex', alignItems: 'center', gap: '4px' }}>
-                <Monitor size={12} /> Sharing Screen
-              </span>
-            )}
-            {isMicMuted && <MicOff size={14} color="#ff4d4d" />}
-          </div>
         </div>
 
-        {/* Remote Peers Cards */}
-        {peerList.map(peer => (
-          <RemotePeerCard
-            key={peer.socketId}
-            peer={peer}
-            audioOutputDeviceId={activeAudioOutput}
-            isFullscreen={fullscreenVideoId === peer.socketId}
-            onToggleFullscreen={() => {
-              setFullscreenVideoId(prev => prev === peer.socketId ? null : peer.socketId);
-            }}
-          />
-        ))}
-
-        {/* Slack-style Non-Intrusive Status Banner when alone in room */}
-        {peerList.length === 0 && (
+        {/* --- PEOPLE IN MEETING PANEL (with each person's Local Time before their name) --- */}
+        {showPeoplePanel && (
           <div style={{
-            position: 'absolute',
-            top: '24px',
-            left: '50%',
-            transform: 'translateX(-50%)',
-            zIndex: 30,
-            background: 'rgba(13, 19, 38, 0.88)',
-            backdropFilter: 'blur(16px)',
-            border: '1px solid rgba(0, 242, 254, 0.35)',
-            borderRadius: '30px',
-            padding: '10px 22px',
+            width: '300px',
+            minWidth: '260px',
+            background: 'rgba(10, 14, 28, 0.92)',
+            borderLeft: '1px solid rgba(255, 255, 255, 0.08)',
             display: 'flex',
-            alignItems: 'center',
-            gap: '12px',
-            boxShadow: '0 8px 32px rgba(0,0,0,0.6)',
-            color: '#fff',
-            pointerEvents: 'auto'
+            flexDirection: 'column',
+            overflow: 'hidden'
           }}>
             <div style={{
-              width: '9px',
-              height: '9px',
-              borderRadius: '50%',
-              background: '#38ef7d',
-              boxShadow: '0 0 10px #38ef7d'
-            }} />
-            <span style={{ fontSize: '0.88rem', fontWeight: 600 }}>
-              {callStatus === 'ringing' 
-                ? 'Ringing participant... Call room is active.' 
-                : "You're the only one here • Room remains open so others can rejoin anytime"}
-            </span>
-            <button
-              onClick={() => setShowInviteModal(true)}
-              style={{
-                background: 'linear-gradient(135deg, #00f2fe, #4facfe)',
-                color: '#000',
-                border: 'none',
-                padding: '5px 14px',
-                borderRadius: '16px',
-                fontSize: '0.78rem',
-                fontWeight: 800,
-                cursor: 'pointer',
-                marginLeft: '6px'
-              }}
-            >
-              + Invite
-            </button>
+              padding: '14px 16px',
+              borderBottom: '1px solid rgba(255, 255, 255, 0.08)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between'
+            }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontWeight: 700, fontSize: '0.92rem', color: '#fff' }}>
+                <Users size={16} color="#00f2fe" />
+                <span>People ({totalCount})</span>
+              </div>
+              <button
+                onClick={() => setShowPeoplePanel(false)}
+                style={{ background: 'none', border: 'none', color: 'rgba(255,255,255,0.6)', cursor: 'pointer', padding: '2px' }}
+                title="Close People list"
+              >
+                <X size={16} />
+              </button>
+            </div>
+
+            <div style={{ flex: 1, overflowY: 'auto', padding: '12px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
+              {/* Local User Row */}
+              {(() => {
+                const myLocalTime = formatParticipantLocalTime(
+                  Intl.DateTimeFormat().resolvedOptions().timeZone,
+                  -new Date().getTimezoneOffset()
+                );
+                const myName = currentUser?.communityProfile?.fullName || currentUser?.username || 'You';
+                const myAvatar = currentUser?.communityProfile?.avatarUrl;
+                return (
+                  <div style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    gap: '8px',
+                    padding: '10px 12px',
+                    borderRadius: '12px',
+                    background: 'rgba(0, 242, 254, 0.08)',
+                    border: '1px solid rgba(0, 242, 254, 0.22)'
+                  }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px', minWidth: 0, flex: 1 }}>
+                      <div style={{
+                        width: '28px',
+                        height: '28px',
+                        borderRadius: '50%',
+                        background: myAvatar ? `url(${myAvatar}) center/cover` : 'linear-gradient(135deg, #00f2fe, #7928ca)',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        fontSize: '0.75rem',
+                        fontWeight: 700,
+                        color: '#fff',
+                        flexShrink: 0
+                      }}>
+                        {!myAvatar && myName.charAt(0).toUpperCase()}
+                      </div>
+                      <span style={{ fontSize: '0.84rem', fontWeight: 600, color: '#fff', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                        {myName} (You)
+                      </span>
+                      <span style={{
+                        fontFamily: 'monospace',
+                        fontSize: '0.75rem',
+                        fontWeight: 700,
+                        color: '#00f2fe',
+                        background: 'rgba(0, 0, 0, 0.45)',
+                        padding: '3px 7px',
+                        borderRadius: '8px',
+                        border: '1px solid rgba(0, 242, 254, 0.25)',
+                        flexShrink: 0
+                      }} title="Participant Local Time">
+                        {myLocalTime}
+                      </span>
+                    </div>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexShrink: 0 }}>
+                      {isMicMuted ? <MicOff size={14} color="#ff4d4d" /> : <Mic size={14} color="#38ef7d" />}
+                    </div>
+                  </div>
+                );
+              })()}
+
+              {/* Remote Participants Rows */}
+              {peerList.map((peer) => {
+                const pName = peer.userInfo?.fullName || 'Participant';
+                const pAvatar = peer.userInfo?.avatarUrl;
+                const pLocalTime = formatParticipantLocalTime(
+                  peer.userInfo?.timeZone,
+                  peer.userInfo?.utcOffsetMinutes
+                );
+                return (
+                  <div key={peer.socketId} style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    gap: '8px',
+                    padding: '10px 12px',
+                    borderRadius: '12px',
+                    background: 'rgba(255, 255, 255, 0.04)',
+                    border: '1px solid rgba(255, 255, 255, 0.08)'
+                  }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px', minWidth: 0, flex: 1 }}>
+                      <div style={{
+                        width: '28px',
+                        height: '28px',
+                        borderRadius: '50%',
+                        background: pAvatar ? `url(${pAvatar}) center/cover` : 'linear-gradient(135deg, #6366f1, #a855f7)',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        fontSize: '0.75rem',
+                        fontWeight: 700,
+                        color: '#fff',
+                        flexShrink: 0
+                      }}>
+                        {!pAvatar && pName.charAt(0).toUpperCase()}
+                      </div>
+                      <span style={{ fontSize: '0.84rem', fontWeight: 600, color: '#e2e8f0', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                        {pName}
+                      </span>
+                      <span style={{
+                        fontFamily: 'monospace',
+                        fontSize: '0.75rem',
+                        fontWeight: 700,
+                        color: '#00f2fe',
+                        background: 'rgba(0, 0, 0, 0.45)',
+                        padding: '3px 7px',
+                        borderRadius: '8px',
+                        border: '1px solid rgba(0, 242, 254, 0.25)',
+                        flexShrink: 0
+                      }} title="Participant Local Time">
+                        {pLocalTime}
+                      </span>
+                    </div>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexShrink: 0 }}>
+                      {peer.isAudioMuted ? <MicOff size={14} color="#ff4d4d" /> : <Mic size={14} color="#38ef7d" />}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
           </div>
         )}
-
-      </div>
-
-      {/* --- PEOPLE IN MEETING PANEL (with each person's Local Time before their name) --- */}
-      {showPeoplePanel && (
-        <div style={{
-          width: '300px',
-          minWidth: '260px',
-          background: 'rgba(10, 14, 28, 0.92)',
-          borderLeft: '1px solid rgba(255, 255, 255, 0.08)',
-          display: 'flex',
-          flexDirection: 'column',
-          overflow: 'hidden'
-        }}>
-          <div style={{
-            padding: '14px 16px',
-            borderBottom: '1px solid rgba(255, 255, 255, 0.08)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between'
-          }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontWeight: 700, fontSize: '0.92rem', color: '#fff' }}>
-              <Users size={16} color="#00f2fe" />
-              <span>People ({totalCount})</span>
-            </div>
-            <button
-              onClick={() => setShowPeoplePanel(false)}
-              style={{ background: 'none', border: 'none', color: 'rgba(255,255,255,0.6)', cursor: 'pointer', padding: '2px' }}
-              title="Close People list"
-            >
-              <X size={16} />
-            </button>
-          </div>
-
-          <div style={{ flex: 1, overflowY: 'auto', padding: '12px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
-            {/* Local User Row */}
-            {(() => {
-              const myLocalTime = formatParticipantLocalTime(
-                Intl.DateTimeFormat().resolvedOptions().timeZone,
-                -new Date().getTimezoneOffset()
-              );
-              const myName = currentUser?.communityProfile?.fullName || currentUser?.username || 'You';
-              const myAvatar = currentUser?.communityProfile?.avatarUrl;
-              return (
-                <div style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  gap: '8px',
-                  padding: '10px 12px',
-                  borderRadius: '12px',
-                  background: 'rgba(0, 242, 254, 0.08)',
-                  border: '1px solid rgba(0, 242, 254, 0.22)'
-                }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px', minWidth: 0, flex: 1 }}>
-                    <div style={{
-                      width: '28px',
-                      height: '28px',
-                      borderRadius: '50%',
-                      background: myAvatar ? `url(${myAvatar}) center/cover` : 'linear-gradient(135deg, #00f2fe, #7928ca)',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      fontSize: '0.75rem',
-                      fontWeight: 700,
-                      color: '#fff',
-                      flexShrink: 0
-                    }}>
-                      {!myAvatar && myName.charAt(0).toUpperCase()}
-                    </div>
-                    <span style={{ fontSize: '0.84rem', fontWeight: 600, color: '#fff', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                      {myName} (You)
-                    </span>
-                    <span style={{
-                      fontFamily: 'monospace',
-                      fontSize: '0.75rem',
-                      fontWeight: 700,
-                      color: '#00f2fe',
-                      background: 'rgba(0, 0, 0, 0.45)',
-                      padding: '3px 7px',
-                      borderRadius: '8px',
-                      border: '1px solid rgba(0, 242, 254, 0.25)',
-                      flexShrink: 0
-                    }} title="Participant Local Time">
-                      {myLocalTime}
-                    </span>
-                  </div>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexShrink: 0 }}>
-                    {isMicMuted ? <MicOff size={14} color="#ff4d4d" /> : <Mic size={14} color="#38ef7d" />}
-                  </div>
-                </div>
-              );
-            })()}
-
-            {/* Remote Participants Rows */}
-            {peerList.map((peer) => {
-              const pName = peer.userInfo?.fullName || 'Participant';
-              const pAvatar = peer.userInfo?.avatarUrl;
-              const pLocalTime = formatParticipantLocalTime(
-                peer.userInfo?.timeZone,
-                peer.userInfo?.utcOffsetMinutes
-              );
-              return (
-                <div key={peer.socketId} style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  gap: '8px',
-                  padding: '10px 12px',
-                  borderRadius: '12px',
-                  background: 'rgba(255, 255, 255, 0.04)',
-                  border: '1px solid rgba(255, 255, 255, 0.08)'
-                }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px', minWidth: 0, flex: 1 }}>
-                    <div style={{
-                      width: '28px',
-                      height: '28px',
-                      borderRadius: '50%',
-                      background: pAvatar ? `url(${pAvatar}) center/cover` : 'linear-gradient(135deg, #6366f1, #a855f7)',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      fontSize: '0.75rem',
-                      fontWeight: 700,
-                      color: '#fff',
-                      flexShrink: 0
-                    }}>
-                      {!pAvatar && pName.charAt(0).toUpperCase()}
-                    </div>
-                    <span style={{ fontSize: '0.84rem', fontWeight: 600, color: '#e2e8f0', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                      {pName}
-                    </span>
-                    <span style={{
-                      fontFamily: 'monospace',
-                      fontSize: '0.75rem',
-                      fontWeight: 700,
-                      color: '#00f2fe',
-                      background: 'rgba(0, 0, 0, 0.45)',
-                      padding: '3px 7px',
-                      borderRadius: '8px',
-                      border: '1px solid rgba(0, 242, 254, 0.25)',
-                      flexShrink: 0
-                    }} title="Participant Local Time">
-                      {pLocalTime}
-                    </span>
-                  </div>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexShrink: 0 }}>
-                    {peer.isAudioMuted ? <MicOff size={14} color="#ff4d4d" /> : <Mic size={14} color="#38ef7d" />}
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      )}
       </div>
 
       {/* --- BOTTOM FLOATING ACTION CONTROLS --- */}
@@ -1937,7 +1937,7 @@ function RemotePeerCard({ peer, isFullscreen, onToggleFullscreen, audioOutputDev
     return () => {
       if (animFrameRef.current) cancelAnimationFrame(animFrameRef.current);
       if (ctx && ctx.state !== 'closed') {
-        try { ctx.close(); } catch (e) {}
+        try { ctx.close(); } catch (e) { }
       }
     };
   }, [peer.stream]);
@@ -1947,8 +1947,8 @@ function RemotePeerCard({ peer, isFullscreen, onToggleFullscreen, audioOutputDev
 
   // Check if peer has a live video track
   const hasLiveVideo = Boolean(
-    peer.stream && 
-    peer.stream.getVideoTracks().length > 0 && 
+    peer.stream &&
+    peer.stream.getVideoTracks().length > 0 &&
     peer.stream.getVideoTracks().some(t => t.readyState === 'live')
   );
 
