@@ -230,11 +230,11 @@ export default function CreateProfile() {
               <input type="text" required className="form-input" placeholder="e.g. Scott J. Kelly" value={fullName} onChange={(e) => setFullName(e.target.value)} />
             </div>
             <div className="form-group">
-              <label>Category Badge</label>
+              <label>Community Plan & Verified Badge (Granted Free)</label>
               <select className="form-select" value={category} onChange={(e) => setCategory(e.target.value)}>
-                <option value="entrepreneur">Space Entrepreneur 💼</option>
-                <option value="professional">Space Professional 🧑‍🚀</option>
-                <option value="enthusiast">Space Enthusiast 🚀</option>
+                <option value="enthusiast">Space Enthusiast (Verified + Plan Active) 🚀</option>
+                <option value="professional">Space Professional (Verified + Plan Active) 🧑‍🚀</option>
+                <option value="entrepreneur">Space Entrepreneur (Verified + Plan Active) 💼</option>
               </select>
             </div>
             <div className="form-group">
