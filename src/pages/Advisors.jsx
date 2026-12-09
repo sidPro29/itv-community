@@ -160,15 +160,13 @@ export default function Advisors() {
                 </span>
               )}
 
-              {/* Bio Excerpt */}
+              {/* Full Bio */}
               <p style={{
                 fontSize: '0.9rem',
                 color: '#cbd5e0',
-                lineHeight: 1.55,
-                display: '-webkit-box',
-                WebkitLineClamp: 4,
-                WebkitBoxOrient: 'vertical',
-                overflow: 'hidden',
+                lineHeight: 1.6,
+                whiteSpace: 'pre-line',
+                wordBreak: 'break-word',
                 margin: '4px 0 18px 0'
               }}>
                 {advisor.bio || 'Distinguished Advisor at Interplanetary Space Community.'}
