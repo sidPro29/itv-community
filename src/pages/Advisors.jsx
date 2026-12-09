@@ -11,7 +11,8 @@ import {
   Building,
   X,
   Users,
-  Sparkles
+  Sparkles,
+  Edit3
 } from 'lucide-react';
 
 export default function Advisors() {
@@ -172,17 +173,48 @@ export default function Advisors() {
                 {advisor.bio || 'Distinguished Advisor at Interplanetary Space Community.'}
               </p>
 
-              <span style={{
+              <div style={{
                 marginTop: 'auto',
-                fontSize: '0.82rem',
-                fontWeight: 700,
-                color: '#00f2fe',
-                display: 'inline-flex',
+                display: 'flex',
                 alignItems: 'center',
-                gap: '5px'
+                gap: '12px',
+                justifyContent: 'center'
               }}>
-                <Sparkles size={13} /> View Full Profile
-              </span>
+                <span style={{
+                  fontSize: '0.82rem',
+                  fontWeight: 700,
+                  color: '#00f2fe',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '5px'
+                }}>
+                  <Sparkles size={13} /> View Full Profile
+                </span>
+                {currentUser?.role === 'superAdmin' && (
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      navigate(`/edit-profile/${advisor._id}`);
+                    }}
+                    style={{
+                      padding: '5px 12px',
+                      borderRadius: '10px',
+                      background: 'rgba(0, 242, 254, 0.14)',
+                      border: '1px solid rgba(0, 242, 254, 0.35)',
+                      color: '#00f2fe',
+                      fontSize: '0.78rem',
+                      fontWeight: 700,
+                      cursor: 'pointer',
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '4px'
+                    }}
+                  >
+                    <Edit3 size={12} /> Edit
+                  </button>
+                )}
+              </div>
             </div>
           ))}
         </div>

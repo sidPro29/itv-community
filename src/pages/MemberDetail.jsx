@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { Shield, Lock, MessageSquare, PhoneCall, Video, Briefcase, GraduationCap, Award, Link as LinkIcon, Building, ChevronLeft, Sparkles, AlertCircle, UserPlus, UserCheck, Clock, Check, UserMinus, Mail, Phone, ExternalLink } from 'lucide-react';
+import { Shield, Lock, MessageSquare, PhoneCall, Video, Briefcase, GraduationCap, Award, Link as LinkIcon, Building, ChevronLeft, Sparkles, AlertCircle, UserPlus, UserCheck, Clock, Check, UserMinus, Mail, Phone, ExternalLink, Edit3 } from 'lucide-react';
 
 export default function MemberDetail() {
   const { id } = useParams();
@@ -390,6 +390,16 @@ export default function MemberDetail() {
                 >
                   {member.isBlockedByMe ? 'Unblock Member' : 'Block Member'}
                 </button>
+
+                {currentUser?.role === 'superAdmin' && (
+                  <button
+                    className="btn-primary"
+                    onClick={() => navigate(`/edit-profile/${member._id}`)}
+                    style={{ display: 'flex', alignItems: 'center', gap: '6px' }}
+                  >
+                    <Edit3 size={16} /> Edit Profile
+                  </button>
+                )}
               </div>
               )
             )}

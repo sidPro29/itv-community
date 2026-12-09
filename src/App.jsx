@@ -69,6 +69,7 @@ function App() {
               <Route path="/pricing" element={<UpgradeCommunity />} />
               <Route path="/advisors" element={<Advisors />} />
               <Route path="/create-profile" element={<RequireAuth><CreateProfile /></RequireAuth>} />
+              <Route path="/edit-profile/:id" element={<RequireAuth><CreateProfile /></RequireAuth>} />
             </Routes>
           </main>
           <Footer />

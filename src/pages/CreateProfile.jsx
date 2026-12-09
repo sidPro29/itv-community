@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import React, { useState, useEffect } from 'react';
+import { useNavigate, useParams } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import {
   UserPlus,
@@ -16,6 +16,8 @@ import {
 export default function CreateProfile() {
   const { currentUser, API_URL } = useAuth();
   const navigate = useNavigate();
+  const { id } = useParams();
+  const isEditMode = Boolean(id);
 
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
@@ -36,9 +38,44 @@ export default function CreateProfile() {
 
   const [uploadingAvatar, setUploadingAvatar] = useState(false);
   const [uploadingCover, setUploadingCover] = useState(false);
+  const [loadingExisting, setLoadingExisting] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [successMsg, setSuccessMsg] = useState('');
   const [errorMsg, setErrorMsg] = useState('');
+
+  useEffect(() => {
+    if (!isEditMode || currentUser?.role !== 'superAdmin') return;
+    const loadProfile = async () => {
+      setLoadingExisting(true);
+      try {
+        const token = localStorage.getItem('token');
+        const res = await fetch(`${API_URL}/community/members/${id}`, {
+          headers: { 'x-auth-token': token }
+        });
+        if (!res.ok) throw new Error('Failed to load profile details');
+        const data = await res.json();
+        setFullName(data.fullName || '');
+        setEmail(data.email || '');
+        setMobile(data.mobile || '');
+        setCategory(data.category || data.verificationBadge || 'entrepreneur');
+        setLocation(data.location || '');
+        setBio(data.bio || '');
+        setAvatarUrl(data.avatarUrl || '');
+        setCoverUrl(data.coverUrl || '');
+        setLinkedinUrl(data.linkedinUrl || '');
+        setWorkExperience(Array.isArray(data.workExperience) ? data.workExperience : []);
+        setEducation(Array.isArray(data.education) ? data.education : []);
+        setSkills(Array.isArray(data.skills) ? data.skills : []);
+        setBusinessDetails(data.businessDetails || { companyName: '', designation: '', website: '' });
+        setIsAdvisor(data.isAdvisor !== false);
+      } catch (err) {
+        setErrorMsg(err.message);
+      } finally {
+        setLoadingExisting(false);
+      }
+    };
+    loadProfile();
+  }, [id, isEditMode, currentUser?.role, API_URL]);
 
   if (currentUser?.role !== 'superAdmin') {
     return (
@@ -114,8 +151,11 @@ export default function CreateProfile() {
 
     try {
       const token = localStorage.getItem('token');
-      const res = await fetch(`${API_URL}/community/admin/create-profile`, {
-        method: 'POST',
+      const endpoint = isEditMode
+        ? `${API_URL}/community/admin/update-profile/${id}`
+        : `${API_URL}/community/admin/create-profile`;
+      const res = await fetch(endpoint, {
+        method: isEditMode ? 'PUT' : 'POST',
         headers: {
           'Content-Type': 'application/json',
           'x-auth-token': token
@@ -138,21 +178,25 @@ export default function CreateProfile() {
         })
       });
       const data = await res.json();
-      if (!res.ok) throw new Error(data.msg || 'Failed to create profile');
+      if (!res.ok) throw new Error(data.msg || (isEditMode ? 'Failed to update profile' : 'Failed to create profile'));
 
-      setSuccessMsg(`Profile for "${fullName}" created and published successfully!`);
-      setFullName('');
-      setEmail('');
-      setMobile('');
-      setLocation('');
-      setBio('');
-      setAvatarUrl('');
-      setCoverUrl('');
-      setLinkedinUrl('');
-      setWorkExperience([]);
-      setEducation([]);
-      setSkills([]);
-      setBusinessDetails({ companyName: '', designation: '', website: '' });
+      if (isEditMode) {
+        setSuccessMsg(`Profile for "${fullName}" updated successfully!`);
+      } else {
+        setSuccessMsg(`Profile for "${fullName}" created and published successfully!`);
+        setFullName('');
+        setEmail('');
+        setMobile('');
+        setLocation('');
+        setBio('');
+        setAvatarUrl('');
+        setCoverUrl('');
+        setLinkedinUrl('');
+        setWorkExperience([]);
+        setEducation([]);
+        setSkills([]);
+        setBusinessDetails({ companyName: '', designation: '', website: '' });
+      }
     } catch (err) {
       setErrorMsg(err.message);
     } finally {
@@ -169,10 +213,12 @@ export default function CreateProfile() {
               <Award size={14} /> SuperAdmin Tool
             </span>
             <h1 style={{ fontFamily: 'var(--font-heading)', fontSize: '2rem', fontWeight: 800, margin: 0 }}>
-              Create Advisor / VIP Profile
+              {isEditMode ? 'Edit Advisor / VIP Profile' : 'Create Advisor / VIP Profile'}
             </h1>
             <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem', marginTop: '6px' }}>
-              Create profiles on behalf of distinguished space figures. Published profiles appear in Directory & Advisory Board.
+              {isEditMode
+                ? 'Update profile details, photo, bio, experience, and Advisory Board visibility.'
+                : 'Create profiles on behalf of distinguished space figures. Published profiles appear in Directory & Advisory Board.'}
             </p>
           </div>
           <button type="button" className="btn-secondary" onClick={() => navigate('/advisors')}>
@@ -238,7 +284,7 @@ export default function CreateProfile() {
               </select>
             </div>
             <div className="form-group">
-              <label>Email (Optional — auto-generated if blank)</label>
+              <label>Email (Optional — leave blank if none)</label>
               <input type="email" className="form-input" placeholder="advisor@example.com" value={email} onChange={(e) => setEmail(e.target.value)} />
             </div>
             <div className="form-group">
@@ -330,8 +376,8 @@ export default function CreateProfile() {
             </span>
           </label>
 
-          <button type="submit" disabled={submitting} className="btn-primary" style={{ padding: '14px 24px', fontSize: '1rem', fontWeight: 700 }}>
-            <UserPlus size={18} /> {submitting ? 'Creating Profile...' : 'Create & Publish Profile'}
+          <button type="submit" disabled={submitting || loadingExisting} className="btn-primary" style={{ padding: '14px 24px', fontSize: '1rem', fontWeight: 700 }}>
+            <UserPlus size={18} /> {submitting ? (isEditMode ? 'Saving Changes...' : 'Creating Profile...') : (isEditMode ? 'Save Profile Changes' : 'Create & Publish Profile')}
           </button>
         </form>
       </div>
