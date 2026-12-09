@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { Users, MessageSquare, UserCheck, Shield, ExternalLink, LogOut, Sparkles, Bell, Check, Clock, Calendar, Headphones } from 'lucide-react';
+import { Users, MessageSquare, UserCheck, Shield, ExternalLink, LogOut, Sparkles, Bell, Check, Clock, Calendar, Headphones, Award, UserPlus } from 'lucide-react';
 import './Navbar.css';
 
 export default function Navbar() {
@@ -95,12 +95,23 @@ export default function Navbar() {
             <Link to="/members" className={`nav-link ${location.pathname === '/members' ? 'active' : ''}`}>
               <Users size={18} /> Directory
             </Link>
+            <Link to="/advisors" className={`nav-link ${location.pathname === '/advisors' ? 'active' : ''}`}>
+              <Award size={18} /> Advisors
+            </Link>
+            {currentUser?.role === 'superAdmin' && (
+              <Link to="/create-profile" className={`nav-link ${location.pathname === '/create-profile' ? 'active' : ''}`}>
+                <UserPlus size={18} style={{ color: '#00f2fe' }} /> Create Profile
+              </Link>
+            )}
             <Link to="/upgrade" className={`nav-link ${['/upgrade', '/plan', '/plans', '/tiers', '/pricing'].includes(location.pathname) ? 'active' : ''}`}>
               <Sparkles size={18} style={{ color: '#ffd700' }} /> Community Tiers
             </Link>
           </div>
         ) : (
           <div className="navbar-links">
+            <Link to="/advisors" className={`nav-link ${location.pathname === '/advisors' ? 'active' : ''}`}>
+              <Award size={18} /> Advisors
+            </Link>
             <Link to="/plans" className={`nav-link ${['/upgrade', '/plan', '/plans', '/tiers', '/pricing'].includes(location.pathname) ? 'active' : ''}`}>
               <Sparkles size={18} style={{ color: '#ffd700' }} /> Community Tiers
             </Link>

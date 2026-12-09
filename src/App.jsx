@@ -9,6 +9,8 @@ import Directory from './pages/Directory';
 import MemberDetail from './pages/MemberDetail';
 import UpgradeCommunity from './pages/UpgradeCommunity';
 import ScheduleMeetings from './pages/ScheduleMeetings';
+import Advisors from './pages/Advisors';
+import CreateProfile from './pages/CreateProfile';
 import SupportChatWidget from './components/SupportChatWidget';
 import './index.css';
 
@@ -65,6 +67,8 @@ function App() {
               <Route path="/plans" element={<UpgradeCommunity />} />
               <Route path="/tiers" element={<UpgradeCommunity />} />
               <Route path="/pricing" element={<UpgradeCommunity />} />
+              <Route path="/advisors" element={<Advisors />} />
+              <Route path="/create-profile" element={<RequireAuth><CreateProfile /></RequireAuth>} />
             </Routes>
           </main>
           <Footer />

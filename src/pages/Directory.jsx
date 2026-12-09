@@ -184,6 +184,11 @@ export default function Directory() {
                           You
                         </span>
                       )}
+                      {member.isAdvisor && (
+                        <span style={{ fontSize: '0.7rem', padding: '2px 8px', borderRadius: '10px', background: 'rgba(255, 215, 0, 0.15)', color: '#ffd700', border: '1px solid rgba(255, 215, 0, 0.35)', fontWeight: 700 }}>
+                          Advisor
+                        </span>
+                      )}
                     </h3>
                     <span className={`badge-category badge-${member.category}`} style={{ marginTop: '4px' }}>
                       {member.category.toUpperCase()}
